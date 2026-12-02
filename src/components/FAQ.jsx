@@ -23,7 +23,7 @@ function FAQ() {
                     data-bs-target="#faq1"
                   >
 
-                    ¿Qué productos ofrece Cruz Blanca?
+                    ¿Qué productos ofrecen?
                   </button>
                 </h2>
 
@@ -33,36 +33,13 @@ function FAQ() {
                   data-bs-parent="#faq"
                 >
                   <div className="accordion-body">
-                    Ofrecemos productos farmacéuticos, de cuidado personal,
-                    bienestar y otros artículos orientados a mejorar la salud y la
-                    calidad de vida de nuestros clientes.
+                    Ofrecemos nuestro producto estrella: Cruz Blanca, un talco multiusos cuya fórmula ha sido perfeccionada a lo largo de más de 40 años de experiencia, manteniendo su calidad y confianza generación tras generación.
+                    Disponible en dos presentaciones: 100 g y 40 g.
                   </div>
                 </div>
               </div>
 
-              <div className="accordion-item mb-2">
-                <h2 className="accordion-header">
-                  <button
-                    className="accordion-button collapsed medio"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#faq2"
-                  >
-                    ¿Cuál es el horario de atención?
-                  </button>
-                </h2>
 
-                <div
-                  id="faq2"
-                  className="accordion-collapse collapse"
-                  data-bs-parent="#faq"
-                >
-                  <div className="accordion-body">
-                    Atendemos de lunes a sábado. El horario puede variar según la
-                    sede.
-                  </div>
-                </div>
-              </div>
 
               <div className="accordion-item mb-2">
                 <h2 className="accordion-header">
@@ -72,7 +49,7 @@ function FAQ() {
                     data-bs-toggle="collapse"
                     data-bs-target="#faq3"
                   >
-                    ¿Dónde se encuentran ubicados?
+                    ¿Dónde puedo encontrar Cruz Blanca?
                   </button>
                 </h2>
 
@@ -82,9 +59,12 @@ function FAQ() {
                   data-bs-parent="#faq"
                 >
                   <div className="accordion-body">
-                    Contamos con establecimientos en distintas ciudades del Perú.
-                    Consulta la sección de contacto para conocer la sede más
-                    cercana.
+                    Puedes encontrar tu punto de venta más cercano dando clic aquí:
+
+                    <a href="/mapa" className="btn btncb ms-2">
+                      <i className="bi bi-geo-alt-fill me-2"></i>
+                      CLICK AQUÍ
+                    </a>
                   </div>
                 </div>
               </div>
@@ -97,7 +77,7 @@ function FAQ() {
                     data-bs-toggle="collapse"
                     data-bs-target="#faq4"
                   >
-                    ¿Los productos cuentan con garantía de calidad?
+                    ¿Cuáles son sus precios?
                   </button>
                 </h2>
 
@@ -106,9 +86,18 @@ function FAQ() {
                   className="accordion-collapse collapse"
                   data-bs-parent="#faq"
                 >
-                  <div className="accordion-body">
-                    Sí. Trabajamos con productos que cumplen los estándares de
-                    calidad y las normas sanitarias vigentes.
+                  <div className="accordion-body text-center">
+                    <img
+                      src="/Precios.png"
+                      alt="Precios de los productos Cruz Blanca"
+                      className="img-fluid rounded-3"
+                      style={{
+                        
+                        width: "100%",
+                        height: "auto"
+                      }}
+                    />
+
                   </div>
                 </div>
               </div>
@@ -121,7 +110,7 @@ function FAQ() {
                     data-bs-toggle="collapse"
                     data-bs-target="#faq5"
                   >
-                    ¿Cómo puedo comunicarme con Cruz Blanca?
+                    ¿Cómo puedo comunicarme con ustedes?
                   </button>
                 </h2>
 
@@ -131,8 +120,8 @@ function FAQ() {
                   data-bs-parent="#faq"
                 >
                   <div className="accordion-body">
-                    Puedes comunicarte con nosotros mediante teléfono, correo
-                    electrónico o nuestras redes sociales.
+                    Puedes comunicarte con nosotros mediante teléfono llamando al <a className="LinkF" href="tel:+51959196872">+51 959 196 872</a>; o por correo
+                    electrónico <a className="LinkF" href="mailto:cruzblancaaleluyahpe.com">cruzblancaaleluyahpe.com</a>
                   </div>
                 </div>
               </div>
