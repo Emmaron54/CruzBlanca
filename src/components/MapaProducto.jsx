@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useState, useRef } from "react";
 
 import {
   MapContainer,
@@ -19,12 +20,17 @@ import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
 import axios from "axios";
 
 
+/* Marcador normal de Cruz Blanca */
+
 const iconoCruzBlanca = L.icon({
   iconUrl: "/CBMarcador.png",
   iconSize: [48, 48],
   iconAnchor: [24, 48],
   popupAnchor: [0, -45],
 });
+
+
+/* Marcador destacado de la tienda más cercana */
 
 const iconoTiendaCercana = L.divIcon({
   className: "marcador-tienda-cercana",
@@ -47,8 +53,7 @@ const iconoTiendaCercana = L.divIcon({
 });
 
 
-
-/* Icono para la ubicación del usuario */
+/* Icono de ubicación del usuario */
 
 const iconoUsuario = L.divIcon({
   className: "ubicacion-usuario",
@@ -67,14 +72,13 @@ const iconoUsuario = L.divIcon({
 });
 
 
-
-/* Componente para mover el mapa */
+/* Componente para controlar el mapa */
 
 function CentrarMapa({ tienda }) {
 
   const map = useMap();
 
-
+  // Centrar en la tienda más cercana
   useEffect(() => {
 
     if (tienda) {
@@ -95,13 +99,25 @@ function CentrarMapa({ tienda }) {
   }, [tienda, map]);
 
 
+  // Actualizar dimensiones de Leaflet
+  useEffect(() => {
+
+    const actualizarMapa = () => {
+      map.invalidateSize();
+    };
+
+    const temporizador = setTimeout(actualizarMapa, 300);
+
+    return () => clearTimeout(temporizador);
+
+  }, [map]);
+
+
   return null;
 }
 
 
-
 function MapaProducto() {
-
 
   const [ubicaciones, setUbicaciones] = useState([]);
 
@@ -112,6 +128,57 @@ function MapaProducto() {
   const [buscando, setBuscando] = useState(false);
 
 
+  /* Pantalla completa */
+
+  const mapaRef = useRef(null);
+
+  const [pantallaCompleta, setPantallaCompleta] = useState(false);
+
+
+  function alternarPantallaCompleta() {
+
+    if (!document.fullscreenElement) {
+
+      mapaRef.current?.requestFullscreen();
+
+    } else {
+
+      document.exitFullscreen();
+
+    }
+
+  }
+
+
+  // Detectar entrada y salida de pantalla completa
+  useEffect(() => {
+
+    function actualizarPantalla() {
+
+      setPantallaCompleta(
+        document.fullscreenElement === mapaRef.current
+      );
+
+    }
+
+    document.addEventListener(
+      "fullscreenchange",
+      actualizarPantalla
+    );
+
+    return () => {
+
+      document.removeEventListener(
+        "fullscreenchange",
+        actualizarPantalla
+      );
+
+    };
+
+  }, []);
+
+
+  /* Obtener ubicaciones desde Railway */
 
   useEffect(() => {
 
@@ -133,25 +200,17 @@ function MapaProducto() {
   }, []);
 
 
+  /* Calcular distancia entre dos coordenadas */
 
-
-  function calcularDistancia(
-    lat1,
-    lon1,
-    lat2,
-    lon2
-  ) {
+  function calcularDistancia(lat1, lon1, lat2, lon2) {
 
     const R = 6371;
-
 
     const dLat =
       ((lat2 - lat1) * Math.PI) / 180;
 
-
     const dLon =
       ((lon2 - lon1) * Math.PI) / 180;
-
 
     const a =
 
@@ -167,14 +226,13 @@ function MapaProducto() {
       *
 
       Math.cos(
-        (lat2 * Math.PI) / 180
+        (lat1 * Math.PI) / 180
       )
 
       *
 
       Math.sin(dLon / 2) *
       Math.sin(dLon / 2);
-
 
     const c =
       2 *
@@ -183,27 +241,22 @@ function MapaProducto() {
         Math.sqrt(1 - a)
       );
 
-
     return R * c;
 
   }
 
 
-
+  /* Buscar tienda más cercana */
 
   function buscarTiendaCercana() {
 
-
     if (ubicaciones.length === 0) {
 
-      alert(
-        "No hay tiendas registradas."
-      );
+      alert("No hay tiendas registradas.");
 
       return;
 
     }
-
 
     if (!navigator.geolocation) {
 
@@ -215,22 +268,17 @@ function MapaProducto() {
 
     }
 
-
     setBuscando(true);
-
 
     navigator.geolocation.getCurrentPosition(
 
       (position) => {
 
-
         const lat =
           position.coords.latitude;
 
-
         const lon =
           position.coords.longitude;
-
 
 
         setMiUbicacion({
@@ -241,15 +289,12 @@ function MapaProducto() {
         });
 
 
-
         let tiendaMasCercana = null;
 
         let menorDistancia = Infinity;
 
 
-
         ubicaciones.forEach((ubicacion) => {
-
 
           const distancia =
             calcularDistancia(
@@ -257,19 +302,15 @@ function MapaProducto() {
               lat,
               lon,
 
-              ubicacion.latitud,
-              ubicacion.longitud
+              Number(ubicacion.latitud),
+              Number(ubicacion.longitud)
 
             );
 
 
+          if (distancia < menorDistancia) {
 
-          if (
-            distancia < menorDistancia
-          ) {
-
-            menorDistancia =
-              distancia;
+            menorDistancia = distancia;
 
             tiendaMasCercana = {
 
@@ -284,11 +325,7 @@ function MapaProducto() {
         });
 
 
-
-        setTiendaCercana(
-          tiendaMasCercana
-        );
-
+        setTiendaCercana(tiendaMasCercana);
 
         setBuscando(false);
 
@@ -299,7 +336,6 @@ function MapaProducto() {
         console.log(error);
 
         setBuscando(false);
-
 
         if (error.code === 1) {
 
@@ -328,41 +364,71 @@ function MapaProducto() {
   }
 
 
-
-
   return (
 
-    <div>
+    <div
+      ref={mapaRef}
+      className={`contenedor-mapa ${
+        pantallaCompleta ? "mapa-pantalla-completa" : ""
+      }`}
+    >
+
+      {/* Botón de pantalla completa */}
+
+      <button
+        className="btn btn-dark boton-pantalla-completa"
+        onClick={alternarPantallaCompleta}
+        title={
+          pantallaCompleta
+            ? "Salir de pantalla completa"
+            : "Pantalla completa"
+        }
+      >
+
+        <i className={`bi ${
+          pantallaCompleta
+            ? "bi-fullscreen-exit"
+            : "bi-fullscreen"
+        }`}></i>
+
+        <span className="ms-2">
+          {pantallaCompleta ? "Salir" : "Pantalla completa"}
+        </span>
+
+      </button>
 
 
-      {/* Botón */}
+      {/* Botón para encontrar tienda */}
 
       {!tiendaCercana && (
-  <div className="d-flex justify-content-center mb-3">
-    <button
-      className="btn btn-primary"
-      onClick={buscarTiendaCercana}
-      disabled={buscando}
-    >
-      <i className="bi bi-geo-alt-fill me-2"></i>
 
-      {buscando
-        ? "Buscando..."
-        : "Encontrar tienda más cercana"
-      }
-    </button>
-  </div>
-)}
+        <div className="d-flex justify-content-center mb-3">
+
+          <button
+            className="btn btn-primary"
+            onClick={buscarTiendaCercana}
+            disabled={buscando}
+          >
+
+            <i className="bi bi-geo-alt-fill me-2"></i>
+
+            {buscando
+              ? "Buscando..."
+              : "Encontrar tienda más cercana"
+            }
+
+          </button>
+
+        </div>
+
+      )}
 
 
-
-
-      {/* Resultado */}
+      {/* Resultado de búsqueda */}
 
       {tiendaCercana && (
 
-        <div className="alert alert-success text-center">
-
+        <div className="alert alert-success text-center mb-2">
 
           <strong>
 
@@ -372,15 +438,11 @@ function MapaProducto() {
 
           </strong>
 
-
           <br />
-
 
           {tiendaCercana.nombre}
 
-
           <br />
-
 
           <small>
 
@@ -392,13 +454,12 @@ function MapaProducto() {
 
           </small>
 
-
         </div>
 
       )}
 
 
-
+      {/* Mapa */}
 
       <MapContainer
 
@@ -421,7 +482,6 @@ function MapaProducto() {
 
       >
 
-
         <TileLayer
 
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -429,13 +489,11 @@ function MapaProducto() {
         />
 
 
-
         {/* Centrar automáticamente */}
 
         <CentrarMapa
           tienda={tiendaCercana}
         />
-
 
 
         {/* Ubicación del usuario */}
@@ -469,115 +527,116 @@ function MapaProducto() {
         )}
 
 
-
+        {/* Agrupación de tiendas */}
 
         <MarkerClusterGroup
-          iconCreateFunction={
-            (cluster) => {
 
-              return L.divIcon({
+          disableClusteringAtZoom={15}
 
-                html: `
+          iconCreateFunction={(cluster) => {
 
-                  <div class="cluster-icon">
+            return L.divIcon({
 
-                    ${cluster.getChildCount()}
+              html: `
 
-                  </div>
+                <div class="cluster-icon">
 
-                `,
+                  ${cluster.getChildCount()}
 
-                className: "",
+                </div>
 
-                iconSize: [
-                  50,
-                  50
-                ],
+              `,
 
-              });
+              className: "",
 
-            }
+              iconSize: [
+                50,
+                50
+              ],
 
-          }
+            });
+
+          }}
 
         >
 
+          {ubicaciones.map((ubicacion) => (
+
+            <Marker
+
+              key={ubicacion.id}
+
+              position={[
+
+                Number(ubicacion.latitud),
+
+                Number(ubicacion.longitud)
+
+              ]}
+
+              icon={
+
+                tiendaCercana?.id === ubicacion.id
+
+                  ? iconoTiendaCercana
+
+                  : iconoCruzBlanca
+
+              }
+
+              zIndexOffset={
+
+                tiendaCercana?.id === ubicacion.id
+
+                  ? 1000
+
+                  : 0
+
+              }
+
+            >
+
+              <Popup>
+
+                <strong>
+
+                  {ubicacion.nombre}
+
+                </strong>
+
+                <br />
+
+                Dirección:{" "}
+
+                {ubicacion.tipo}
 
 
-          {ubicaciones.map(
-            (ubicacion) => (
+                {tiendaCercana?.id === ubicacion.id && (
 
-              <Marker
-  key={ubicacion.id}
-  position={[
-    Number(ubicacion.latitud),
-    Number(ubicacion.longitud)
-  ]}
-  icon={
-    tiendaCercana?.id === ubicacion.id
-      ? iconoTiendaCercana
-      : iconoCruzBlanca
-  }
-  zIndexOffset={
-    tiendaCercana?.id === ubicacion.id
-      ? 1000
-      : 0
-  }
->
+                  <>
 
+                    <br />
+                    <br />
 
-                <Popup>
+                    <span className="text-success">
 
+                      Tu tienda más cercana
 
-                  <strong>
+                    </span>
 
-                    {ubicacion.nombre}
+                  </>
 
-                  </strong>
+                )}
 
+              </Popup>
 
-                  <br />
+            </Marker>
 
-
-                  Dirección:{" "}
-
-                  {ubicacion.tipo}
-
-
-
-                  {tiendaCercana?.id ===
-                    ubicacion.id && (
-
-                    <>
-
-                      <br />
-                      <br />
-
-                      <span className="text-success">
-
-                        Tu tienda más cercana
-
-                      </span>
-
-                    </>
-
-                  )}
-
-
-                </Popup>
-
-
-              </Marker>
-
-            )
-          )}
-
+          ))}
 
         </MarkerClusterGroup>
 
-
       </MapContainer>
-
 
     </div>
 

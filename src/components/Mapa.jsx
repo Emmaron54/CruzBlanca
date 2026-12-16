@@ -47,7 +47,7 @@ function Mapa() {
           <div>
             <h5 className="mb-1 medio">Boticas</h5>
             <p className="mb-0 text-muted">
-            Encuéntralo en farmacias autorizadas de diferentes ciudades.
+            Encuéntralo en diferentes boticas en varias ciudades.
             </p>
           </div>
         </div>
