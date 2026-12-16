@@ -42,12 +42,12 @@ function Mapa() {
         </div>
 
         <div className="ubicacion-item mb-4">
-          <i className="bi bi-cart3 text-white bg-primary"></i>
+          <i className="bi bi-shop text-white bg-primary"></i>
 
           <div>
-            <h5 className="mb-1 medio">Supermercados</h5>
+            <h5 className="mb-1 medio">Boticas</h5>
             <p className="mb-0 text-muted">
-              Disponible en cadenas de supermercados participantes.
+            Encuéntralo en farmacias autorizadas de diferentes ciudades.
             </p>
           </div>
         </div>
